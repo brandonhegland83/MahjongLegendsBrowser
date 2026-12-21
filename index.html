@@ -13,9 +13,9 @@ h1{font:700 30px Georgia}progress{width:90%;accent-color:#5be4bf}p{line-height:1
 <script>
 const panel=document.querySelector('main'),bar=document.querySelector('progress'),caption=document.querySelector('p');
 function failure(err){console.error(err);panel.hidden=false;bar.hidden=true;caption.textContent='Could not load the preview. Reload the page or try a browser with WebGL 2 enabled.'}
-const script=document.createElement('script');script.src='Build/site.loader.js?v=d2e2ce82f382';script.onerror=failure;
+const script=document.createElement('script');script.src='Build/site.loader.js?v=c96757d4e6bb';script.onerror=failure;
 script.onload=async()=>{try{
-const config={"dataUrl": "Build/site.data.unityweb?v=b77a31e14341", "frameworkUrl": "Build/site.framework.js.unityweb?v=d2b38c0c27ed", "codeUrl": "Build/site.wasm.unityweb?v=6efbdf0ebca2"};
+const config={"dataUrl": "Build/site.data.unityweb?v=e2a019ef1c8a", "frameworkUrl": "Build/site.framework.js.unityweb?v=78c0af2da17b", "codeUrl": "Build/site.wasm.unityweb?v=a6078ed551ee"};
 Object.assign(config,{companyName:'MahjongLegendsPreview',productName:'Mahjong Legends Preview',productVersion:'1',streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(2,devicePixelRatio)});
 await createUnityInstance(document.querySelector('canvas'),config,x=>{bar.value=x;caption.textContent='Loading preview · '+Math.round(x*100)+'%'});panel.hidden=true
 }catch(e){failure(e)}};
