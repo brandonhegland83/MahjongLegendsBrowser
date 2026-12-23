@@ -12,16 +12,16 @@ canvas{display:block;outline:none;width:min(100vw,calc(75vh - 30px));width:min(1
 main{position:absolute;width:min(86%,330px);text-align:center}
 h1{font:700 30px Georgia}progress{width:90%;accent-color:#5be4bf}p{line-height:1.45}
 </style>
-<button id="fx" type="button" disabled aria-pressed="false">Puzzle FX - Off</button>
+<button id="fx" type="button" disabled aria-pressed="true">Puzzle FX - On</button>
 <canvas id="game" tabindex="0" aria-label="Mahjong Legends"></canvas>
 <main id="status"><h1>Mahjong Legends</h1><progress max="1" value="0"></progress><p>Loading preview...</p></main>
 <script>
 const panel=document.querySelector('main'),bar=document.querySelector('progress'),caption=document.querySelector('p');
 function failure(err){console.error(err);panel.hidden=false;bar.hidden=true;caption.textContent='Could not load the preview. Reload the page or try a browser with WebGL 2 enabled.'}
-const script=document.createElement('script');script.src='Build/site.loader.js?v=54d5aaba4a16';script.onerror=failure;
+const script=document.createElement('script');script.src='Build/site.loader.js?v=e705b407372c';script.onerror=failure;
 script.onload=async()=>{try{
-const config={"dataUrl": "Build/site.data.unityweb?v=ddac4e864e15", "frameworkUrl": "Build/site.framework.js.unityweb?v=22aa9f245224", "codeUrl": "Build/site.wasm.unityweb?v=dee4aa141b88"};
-const parts=["Build/site.data.part0?v=ddac4e864e15", "Build/site.data.part1?v=ddac4e864e15", "Build/site.data.part2?v=ddac4e864e15", "Build/site.data.part3?v=ddac4e864e15"];
+const config={"dataUrl": "Build/site.data.unityweb?v=5ac7d45a078d", "frameworkUrl": "Build/site.framework.js.unityweb?v=03b38e8cd0cd", "codeUrl": "Build/site.wasm.unityweb?v=54864e673418"};
+const parts=["Build/site.data.part0?v=5ac7d45a078d", "Build/site.data.part1?v=5ac7d45a078d", "Build/site.data.part2?v=5ac7d45a078d", "Build/site.data.part3?v=5ac7d45a078d"];
 const fetchOriginal=window.fetch.bind(window);
 const gameData=new URL(config.dataUrl,document.baseURI).href;
 window.fetch=async(input,init)=>{
@@ -32,7 +32,7 @@ window.fetch=async(input,init)=>{
    while(true){
    if(!reader){
     if(index===parts.length){
-     if(received!==195408901)throw new Error('Incomplete game data');
+     if(received!==196106077)throw new Error('Incomplete game data');
      controller.close();return;
     }
     const res=await fetchOriginal(parts[index++]);
@@ -47,12 +47,13 @@ window.fetch=async(input,init)=>{
   },
   cancel(reason){return reader?.cancel(reason)}
  });
- return new Response(body,{headers:{'Content-Length':'195408901','Content-Type':'application/octet-stream'}});
+ return new Response(body,{headers:{'Content-Length':'196106077','Content-Type':'application/octet-stream'}});
 };
 config.cacheControl=url=>url===config.dataUrl?'no-store':'must-revalidate';
 Object.assign(config,{companyName:'MahjongLegendsPreview',productName:'Mahjong Legends Preview',productVersion:'1',streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(2,devicePixelRatio)});
 const unity=await createUnityInstance(document.querySelector('canvas'),config,x=>{bar.value=x;caption.textContent='Loading preview - '+Math.round(x*100)+'%'});panel.hidden=true;
 const toggle=document.getElementById("fx");
+unity.SendMessage("PuzzleLight","SetEffects",1);
 toggle.disabled=false;
 toggle.onclick=()=>{
  const enabled=toggle.getAttribute("aria-pressed")!=="true";
