@@ -3,20 +3,36 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Mahjong Legends - Preview</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#204e60,#081c2a);display:grid;place-items:center;height:100vh;height:100dvh;color:#fff6dc;font:600 17px system-ui;overflow:hidden}
-canvas{display:block;outline:none;width:min(100vw,75vh);width:min(100vw,75dvh);height:100%;touch-action:none}
-main{position:absolute;width:min(86%,330px);text-align:center}
-h1{font:700 30px Georgia}progress{width:90%;accent-color:#5be4bf}p{line-height:1.45}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#092428;color:#fff9d7;font:700 16px system-ui}
+#stage{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,75vh);width:min(100vw,75dvh);height:100vh;height:100dvh;overflow:hidden}
+canvas,main{position:absolute;inset:0;display:block;width:100%;height:100%;outline:none;touch-action:none}
+[hidden]{display:none!important}
+main{background:#ed8797;transition:opacity .24s ease;pointer-events:none}
+#scene{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+#mark{position:absolute;left:50%;top:19%;width:min(88%,46.5vh);width:min(88%,46.5dvh);transform:translate(-50%,-50%);animation:arrive .74s both}
+@keyframes arrive{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}28%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}60%{transform:translate(-50%,-50%) scale(.994)}}
+footer{position:absolute;bottom:calc(3% + env(safe-area-inset-bottom,0px));left:5%;width:90%;text-align:center;text-shadow:0 2px 4px #002c2a,0 0 8px #002c2a}
+p{margin:.4em 0;font-size:clamp(13px,2.1vh,20px)}
+progress{display:block;margin:auto;appearance:none;height:12px;width:min(70%,300px);border-radius:10px;overflow:hidden;background:#133c36;border:2px solid #ffd378;box-shadow:0 2px 4px #002a20}
+progress::-webkit-progress-bar{background:#133c36}
+progress::-webkit-progress-value{background:linear-gradient(#abffb2,#21ce89 60%,#09ac7c);border-radius:10px}
+progress::-moz-progress-bar{background:#28d694}
+@media(prefers-reduced-motion:reduce){#mark{animation:none}main{transition:none}}
 </style>
+<body><div id="stage">
 <canvas id="game" tabindex="0" aria-label="Mahjong Legends"></canvas>
-<main id="status"><h1>Mahjong Legends</h1><progress max="1" value="0"></progress><p>Loading preview...</p></main>
+<main id="status"><picture><source media="(min-aspect-ratio: 53/100)" srcset="BeanPanorama.png"><img id="scene" src="BeanSunrise.png" alt=""></picture>
+<img id="mark" src="JadeTitle.png" alt="Mahjong Legends" fetchpriority="high">
+<footer><progress max="1" value="0" aria-label="Loading"></progress><p>Loading…</p></footer></main>
+</div>
 <script>
 const panel=document.querySelector('main'),bar=document.querySelector('progress'),caption=document.querySelector('p');
 function failure(err){console.error(err);panel.hidden=false;bar.hidden=true;caption.textContent='Could not load the preview. Reload the page or try a browser with WebGL 2 enabled.'}
-const script=document.createElement('script');script.src='Build/site.loader.js?v=86338a518242';script.onerror=failure;
+const script=document.createElement('script');script.src='Build/site.loader.js?v=3e926f1d7562';script.onerror=failure;
 script.onload=async()=>{try{
-const config={"dataUrl": "Build/site.data.unityweb?v=82b33a5c6888", "frameworkUrl": "Build/site.framework.js.unityweb?v=34d77d14113b", "codeUrl": "Build/site.wasm.unityweb?v=301d0816350b"};
-const parts=["Build/site.data.part0?v=82b33a5c6888", "Build/site.data.part1?v=82b33a5c6888", "Build/site.data.part2?v=82b33a5c6888"];
+const config={"dataUrl": "Build/site.data.unityweb?v=4cab012f0afc", "frameworkUrl": "Build/site.framework.js.unityweb?v=2dcd9693d51c", "codeUrl": "Build/site.wasm.unityweb?v=cf480ec49953"};
+const parts=["Build/site.data.part0?v=4cab012f0afc", "Build/site.data.part1?v=4cab012f0afc", "Build/site.data.part2?v=4cab012f0afc"];
 const fetchOriginal=window.fetch.bind(window);
 const gameData=new URL(config.dataUrl,document.baseURI).href;
 window.fetch=async(input,init)=>{
@@ -27,7 +43,7 @@ window.fetch=async(input,init)=>{
    while(true){
    if(!reader){
     if(index===parts.length){
-     if(received!==111573738)throw new Error('Incomplete game data');
+     if(received!==114579481)throw new Error('Incomplete game data');
      controller.close();return;
     }
     const res=await fetchOriginal(parts[index++]);
@@ -42,11 +58,11 @@ window.fetch=async(input,init)=>{
   },
   cancel(reason){return reader?.cancel(reason)}
  });
- return new Response(body,{headers:{'Content-Length':'111573738','Content-Type':'application/octet-stream'}});
+ return new Response(body,{headers:{'Content-Length':'114579481','Content-Type':'application/octet-stream'}});
 };
 config.cacheControl=url=>url===config.dataUrl?'no-store':'must-revalidate';
 Object.assign(config,{companyName:'MahjongLegendsPreview',productName:'Mahjong Legends Preview',productVersion:'1',streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(2,devicePixelRatio)});
-await createUnityInstance(document.querySelector('canvas'),config,x=>{bar.value=x;caption.textContent='Loading preview - '+Math.round(x*100)+'%'});panel.hidden=true;
+await createUnityInstance(document.querySelector('canvas'),config,x=>{bar.value=x;caption.textContent='Loading '+Math.round(x*100)+'%'});requestAnimationFrame(()=>requestAnimationFrame(()=>{panel.style.opacity='0';setTimeout(()=>panel.hidden=true,260)}));
 }catch(e){failure(e)}};
 document.body.appendChild(script)
 </script></html>
