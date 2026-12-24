@@ -13,10 +13,10 @@ h1{font:700 30px Georgia}progress{width:90%;accent-color:#5be4bf}p{line-height:1
 <script>
 const panel=document.querySelector('main'),bar=document.querySelector('progress'),caption=document.querySelector('p');
 function failure(err){console.error(err);panel.hidden=false;bar.hidden=true;caption.textContent='Could not load the preview. Reload the page or try a browser with WebGL 2 enabled.'}
-const script=document.createElement('script');script.src='Build/site.loader.js?v=d430048f6dbb';script.onerror=failure;
+const script=document.createElement('script');script.src='Build/site.loader.js?v=77b478fb277b';script.onerror=failure;
 script.onload=async()=>{try{
-const config={"dataUrl": "Build/site.data.unityweb?v=4cedc9c165be", "frameworkUrl": "Build/site.framework.js.unityweb?v=6afbd03bf7c8", "codeUrl": "Build/site.wasm.unityweb?v=1cbb8db7c7eb"};
-const parts=["Build/site.data.part0?v=4cedc9c165be", "Build/site.data.part1?v=4cedc9c165be", "Build/site.data.part2?v=4cedc9c165be", "Build/site.data.part3?v=4cedc9c165be", "Build/site.data.part4?v=4cedc9c165be"];
+const config={"dataUrl": "Build/site.data.unityweb?v=1458d48b3719", "frameworkUrl": "Build/site.framework.js.unityweb?v=29c163e39101", "codeUrl": "Build/site.wasm.unityweb?v=ecc2e66816bb"};
+const parts=["Build/site.data.part0?v=1458d48b3719", "Build/site.data.part1?v=1458d48b3719", "Build/site.data.part2?v=1458d48b3719"];
 const fetchOriginal=window.fetch.bind(window);
 const gameData=new URL(config.dataUrl,document.baseURI).href;
 window.fetch=async(input,init)=>{
@@ -27,7 +27,7 @@ window.fetch=async(input,init)=>{
    while(true){
    if(!reader){
     if(index===parts.length){
-     if(received!==221743063)throw new Error('Incomplete game data');
+     if(received!==111571899)throw new Error('Incomplete game data');
      controller.close();return;
     }
     const res=await fetchOriginal(parts[index++]);
@@ -42,7 +42,7 @@ window.fetch=async(input,init)=>{
   },
   cancel(reason){return reader?.cancel(reason)}
  });
- return new Response(body,{headers:{'Content-Length':'221743063','Content-Type':'application/octet-stream'}});
+ return new Response(body,{headers:{'Content-Length':'111571899','Content-Type':'application/octet-stream'}});
 };
 config.cacheControl=url=>url===config.dataUrl?'no-store':'must-revalidate';
 Object.assign(config,{companyName:'MahjongLegendsPreview',productName:'Mahjong Legends Preview',productVersion:'1',streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(2,devicePixelRatio)});
