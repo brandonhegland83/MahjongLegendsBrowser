@@ -4,24 +4,19 @@
 <title>Mahjong Legends - Preview</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#204e60,#081c2a);display:grid;place-items:center;height:100vh;height:100dvh;color:#fff6dc;font:600 17px system-ui;overflow:hidden}
-body{grid-template-rows:40px minmax(0,1fr)}
-#fx{font:700 14px system-ui;color:#fff1cb;border:1px solid #bd9456;border-radius:18px;background:#17334a;min-width:152px;height:34px;cursor:pointer;touch-action:manipulation}
-#fx[aria-pressed=true]{background:#12675b;border-color:#92efcd;color:white}
-#fx:disabled{opacity:.6}
-canvas{display:block;outline:none;width:min(100vw,calc(75vh - 30px));width:min(100vw,calc(75dvh - 30px));height:100%;touch-action:none}
+canvas{display:block;outline:none;width:min(100vw,75vh);width:min(100vw,75dvh);height:100%;touch-action:none}
 main{position:absolute;width:min(86%,330px);text-align:center}
 h1{font:700 30px Georgia}progress{width:90%;accent-color:#5be4bf}p{line-height:1.45}
 </style>
-<button id="fx" type="button" disabled aria-pressed="true">Puzzle FX - On</button>
 <canvas id="game" tabindex="0" aria-label="Mahjong Legends"></canvas>
 <main id="status"><h1>Mahjong Legends</h1><progress max="1" value="0"></progress><p>Loading preview...</p></main>
 <script>
 const panel=document.querySelector('main'),bar=document.querySelector('progress'),caption=document.querySelector('p');
 function failure(err){console.error(err);panel.hidden=false;bar.hidden=true;caption.textContent='Could not load the preview. Reload the page or try a browser with WebGL 2 enabled.'}
-const script=document.createElement('script');script.src='Build/site.loader.js?v=e705b407372c';script.onerror=failure;
+const script=document.createElement('script');script.src='Build/site.loader.js?v=a45689861d33';script.onerror=failure;
 script.onload=async()=>{try{
-const config={"dataUrl": "Build/site.data.unityweb?v=5ac7d45a078d", "frameworkUrl": "Build/site.framework.js.unityweb?v=03b38e8cd0cd", "codeUrl": "Build/site.wasm.unityweb?v=54864e673418"};
-const parts=["Build/site.data.part0?v=5ac7d45a078d", "Build/site.data.part1?v=5ac7d45a078d", "Build/site.data.part2?v=5ac7d45a078d", "Build/site.data.part3?v=5ac7d45a078d"];
+const config={"dataUrl": "Build/site.data.unityweb?v=b8230d2f7af5", "frameworkUrl": "Build/site.framework.js.unityweb?v=be5805d12927", "codeUrl": "Build/site.wasm.unityweb?v=4e909ff80368"};
+const parts=["Build/site.data.part0?v=b8230d2f7af5", "Build/site.data.part1?v=b8230d2f7af5", "Build/site.data.part2?v=b8230d2f7af5", "Build/site.data.part3?v=b8230d2f7af5"];
 const fetchOriginal=window.fetch.bind(window);
 const gameData=new URL(config.dataUrl,document.baseURI).href;
 window.fetch=async(input,init)=>{
@@ -32,7 +27,7 @@ window.fetch=async(input,init)=>{
    while(true){
    if(!reader){
     if(index===parts.length){
-     if(received!==196106077)throw new Error('Incomplete game data');
+     if(received!==198052839)throw new Error('Incomplete game data');
      controller.close();return;
     }
     const res=await fetchOriginal(parts[index++]);
@@ -47,21 +42,11 @@ window.fetch=async(input,init)=>{
   },
   cancel(reason){return reader?.cancel(reason)}
  });
- return new Response(body,{headers:{'Content-Length':'196106077','Content-Type':'application/octet-stream'}});
+ return new Response(body,{headers:{'Content-Length':'198052839','Content-Type':'application/octet-stream'}});
 };
 config.cacheControl=url=>url===config.dataUrl?'no-store':'must-revalidate';
 Object.assign(config,{companyName:'MahjongLegendsPreview',productName:'Mahjong Legends Preview',productVersion:'1',streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(2,devicePixelRatio)});
-const unity=await createUnityInstance(document.querySelector('canvas'),config,x=>{bar.value=x;caption.textContent='Loading preview - '+Math.round(x*100)+'%'});panel.hidden=true;
-const toggle=document.getElementById("fx");
-unity.SendMessage("PuzzleLight","SetEffects",1);
-toggle.disabled=false;
-toggle.onclick=()=>{
- const enabled=toggle.getAttribute("aria-pressed")!=="true";
- unity.SendMessage("PuzzleLight","SetEffects",enabled?1:0);
- toggle.setAttribute("aria-pressed",String(enabled));
- toggle.textContent=enabled?"Puzzle FX - On":"Puzzle FX - Off";
- document.getElementById("game").focus({preventScroll:true});
-};
+await createUnityInstance(document.querySelector('canvas'),config,x=>{bar.value=x;caption.textContent='Loading preview - '+Math.round(x*100)+'%'});panel.hidden=true;
 }catch(e){failure(e)}};
 document.body.appendChild(script)
 </script></html>
