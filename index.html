@@ -27,7 +27,7 @@ progress::-moz-progress-bar{background:#28d694}
 </style>
 <body><div id="stage">
 <canvas id="game" tabindex="0" aria-label="Mahjong Legends"></canvas>
-<main id="status"><picture><source media="(min-aspect-ratio: 53/100)" srcset="BeanPanorama.png"><img id="scene" src="BeanSunrise.png" alt=""></picture>
+<main id="status"><picture><source type="image/webp" srcset="BeanPanorama.webp" media="(min-aspect-ratio: 53/100)"><source media="(min-aspect-ratio: 53/100)" srcset="BeanPanorama.png"><source type="image/webp" srcset="BeanSunrise.webp"><img id="scene" src="BeanSunrise.png" onerror="this.onerror=null;this.parentElement.querySelectorAll('source[type]').forEach(s=>s.remove())" alt=""></picture>
 <img id="mark" src="JadeTitle.png" alt="Mahjong Legends" fetchpriority="high">
 <footer><progress max="1" value="0" aria-label="Loading"></progress><p>Loading…</p></footer></main>
 </div>
@@ -59,7 +59,7 @@ function mat(x=0,y=0,ang=0,sx=1,sy=sx,px=0,py=0,skew=0){
  const a=cos(ang*rad)*sx,b=sin(ang*rad)*sx,c=(-sin(ang*rad)+skew*cos(ang*rad))*sy,d=(cos(ang*rad)+skew*sin(ang*rad))*sy
  return [a,b,c,d,x-a*px-c*py,y-b*px-d*py]
 }
-const geom=[], key=new Map(),frames=[]
+const geom=[], key=new Map()
 let now=[], m=mat()
 function group(n,fn){const prior=m;m=plus(m,n);fn();m=prior}
 function paint(d,fill=0,sw=0){
@@ -264,15 +264,19 @@ function act(seconds){
     splat(hx+s*198,hy+32,t-3.291,.256,s>0?[-36,-4,28]:[-157,-190,-222],.9)
     if(t>1.49&&t<1.85) splat(314+s*201,94,t-1.48,.31,s>0?[-48,-16]:[-151,-122],.84)
   }
-  frames.push(now)
+  return now
 }
 
-const fps=60
-for(let i=0;i<=211;i++)act(i*1.2/fps)
-return {cx:311,cy:305,span:818,geometry:geom,frames,fps}
+// Produce only the pose requested by the presentation clock. A skipped browser
+// frame never needs to be built. The offline Unity bake still visits all poses.
+const fps=60, count=212
+return {cx:311,cy:305,span:818,geometry:geom,fps,count,frame:i=>act(i*1.2/fps)}
 }
-if(typeof window==="undefined" && typeof module!=="undefined")
-    require("node:fs").writeFileSync("frames.json", JSON.stringify(woolHatFilm()))
+if(typeof window==="undefined" && typeof module!=="undefined"){
+  const {cx,cy,span,geometry,fps,count,frame}=woolHatFilm()
+  const frames=Array.from({length:count},(_,i)=>frame(i))
+  require("node:fs").writeFileSync("frames.json",JSON.stringify({cx,cy,span,geometry,frames,fps}))
+}
 
 // The HTML loader runs the original vector poses independently of Unity and video autoplay.
 function playStudio(panel) {
@@ -284,7 +288,15 @@ function playStudio(panel) {
   const remove = ()=>{
     if(!active)return
     active=false
-    if(cue)cue.pause()
+    // The loader remains reachable after boot. Explicitly release its buffers.
+    sound.onclick=null
+    if(cue){
+      cue.pause()
+      cue.removeAttribute('src')
+      cue.load()
+      cue=null
+    }
+    ink.width=ink.height=0
     studio.remove()
     panel.classList.add('arriving')
     resolve()
@@ -294,7 +306,13 @@ function playStudio(panel) {
     await ready
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       panel.style.opacity='0'
-      setTimeout(()=>panel.hidden=true,260)
+      setTimeout(()=>{
+        panel.hidden=true
+        // End responsive source selection after the fade so rotation in-game
+        // cannot fetch or decode a second, invisible loading background.
+        panel.querySelector('picture')?.remove()
+        panel.querySelector('#mark')?.remove()
+      },260)
     }))
   }
   function soundToggle(){
@@ -306,7 +324,7 @@ function playStudio(panel) {
   try {
     const film=woolHatFilm()
     const ctx=ink.getContext('2d')
-    const paths=film.geometry.map(d=>new Path2D(d))
+    const paths=[]
     const ease=t=>{t=Math.min(1,Math.max(t,0));return t*t*(3-2*t)}
     function draw(i) {
       if(last===i)return
@@ -316,7 +334,8 @@ function playStudio(panel) {
       ctx.clearRect(0,0,ink.width,ink.height)
       ctx.setTransform(unit,0,0,unit,ink.width/2-unit*film.cx,ink.height/2-unit*film.cy)
       ctx.lineCap=ctx.lineJoin='round'
-      for(const [p,fill,pen,a,b,c,d,e,f] of film.frames[i]){
+      for(const [p,fill,pen,a,b,c,d,e,f] of film.frame(i)){
+        if(!paths[p])paths[p]=new Path2D(film.geometry[p])
         ctx.save()
         ctx.transform(a,b,c,d,e,f)
         if(fill!==2){ctx.fillStyle=fill===1?'white':'black';ctx.fill(paths[p],'evenodd')}
@@ -365,7 +384,7 @@ function playStudio(panel) {
         previous=now
         current=(now-origin)/1000
         const at=reduced?1.15:Math.max(0,current)
-        draw(Math.min(film.frames.length-1,Math.floor(at*film.fps)))
+        draw(Math.min(film.count-1,Math.floor(at*film.fps)))
         if(!reduced) ink.style.opacity=sound.style.opacity=1-ease((current-end+.18)/.21)
         if(current>=end){
           if(!fading){fading=true;panel.classList.add('arriving')}
@@ -384,10 +403,10 @@ function playStudio(panel) {
 const studioPlayer=playStudio(document.getElementById('status'));
 const panel=document.querySelector('main'),bar=document.querySelector('progress'),caption=document.querySelector('p');
 function failure(err){studioPlayer.fail();console.error(err);panel.hidden=false;bar.hidden=true;caption.textContent='Could not load the preview. Reload the page or try a browser with WebGL 2 enabled.'}
-const script=document.createElement('script');script.src='Build/site.loader.js?v=f28b0f87da4a';script.onerror=failure;
+const script=document.createElement('script');script.src='Build/site.loader.js?v=173b6db014a8';script.onerror=failure;
 script.onload=async()=>{try{
-const config={"dataUrl": "Build/site.data.unityweb?v=c8896153b43c", "frameworkUrl": "Build/site.framework.js.unityweb?v=dc12f573f75c", "codeUrl": "Build/site.wasm.unityweb?v=3c00d37dbdeb"};
-const parts=["Build/site.data.part0?v=c8896153b43c", "Build/site.data.part1?v=c8896153b43c", "Build/site.data.part2?v=c8896153b43c"];
+const config={"dataUrl": "Build/site.data.unityweb?v=5c9c95be5573", "frameworkUrl": "Build/site.framework.js.unityweb?v=c17897261db5", "codeUrl": "Build/site.wasm.unityweb?v=60ca5593d357"};
+const parts=["Build/site.data.part0?v=5c9c95be5573", "Build/site.data.part1?v=5c9c95be5573", "Build/site.data.part2?v=5c9c95be5573"];
 const fetchOriginal=window.fetch.bind(window);
 const gameData=new URL(config.dataUrl,document.baseURI).href;
 window.fetch=async(input,init)=>{
@@ -398,7 +417,7 @@ window.fetch=async(input,init)=>{
    while(true){
    if(!reader){
     if(index===parts.length){
-     if(received!==139377454)throw new Error('Incomplete game data');
+     if(received!==131609696)throw new Error('Incomplete game data');
      controller.close();return;
     }
     let res;
@@ -418,7 +437,7 @@ window.fetch=async(input,init)=>{
   },
   cancel(reason){return reader?.cancel(reason)}
  });
- return new Response(body,{headers:{'Content-Length':'139377454','Content-Type':'application/octet-stream'}});
+ return new Response(body,{headers:{'Content-Length':'131609696','Content-Type':'application/octet-stream'}});
 };
 config.cacheControl=url=>url===config.dataUrl?'no-store':'must-revalidate';
 Object.assign(config,{autoSyncPersistentDataPath:true,companyName:'MahjongLegendsPreview',productName:'Mahjong Legends Preview',productVersion:'1',streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(2,devicePixelRatio)});
